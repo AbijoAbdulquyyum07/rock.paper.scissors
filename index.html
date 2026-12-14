@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rock Paper Scissors - 100 Levels</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+html {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: linear-gradient(135deg,#080d20,#24145c);
+  color: white;
+  padding: 18px;
+  overflow-x: hidden;
+}
+
+button {
+  cursor: pointer;
+  color: white;
+  border: none;
+}
+
+.container {
+  width: 100%;
+  max-width: 500px;
+  margin: auto;
+  text-align: center;
+}
+
+h1 {
+  font-size: clamp(21px,6vw,29px);
+  margin: 25px 0 12px;
+}
+
+h2 {
+  margin-bottom: 18px;
+}
+
+.subtitle {
+  color: #cbd5e1;
+  margin-bottom: 25px;
+}
+
+.panel, .arena {
+  background: #17213b;
+  border: 1px solid #34415e;
+  border-radius: 20px;
+  padding: 24px 16px;
+  margin: 20px 0;
+}
+
+.logo {
+  font-size: 65px;
+  margin: 35px 0 15px;
+}
+
+.main-btn {
+  background: linear-gradient(90deg,#6d4aff,#a855f7);
+  padding: 16px 30px;
+  border-radius: 12px;
+  font-size: 17px;
+  font-weight: bold;
+  width: 100%;
+  margin: 10px 0;
+}
+
+.secondary-btn {
+  background: #334155;
+  padding: 14px 20px;
+  border-radius: 10px;
+  margin: 7px;
+}
+
+.stats {
+  display: flex;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.stat {
+  flex: 1;
+  min-width: 0;
+  background: #26334f;
+  padding: 14px 5px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.stat strong {
+  display: block;
+  color: #facc15;
+  font-size: 24px;
+  margin-top: 7px;
+}
+
+.level-label {
+  color: #facc15;
+  font-size: 19px;
+  font-weight: bold;
+  margin: 15px;
+}
+
+.choices {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 25px 0;
+}
+
+.choice {
+  background: #334155;
+  border: 2px solid #64748b;
+  width: 95px;
+  height: 95px;
+  border-radius: 18px;
+  font-size: 43px;
+  transition: .2s;
+}
+
+.choice:hover {
+  background: #6745dd;
+  transform: translateY(-6px);
+}
+
+.choice:active {
+  transform: scale(.9);
+}
+
+.battle {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  margin: 25px 0;
+}
+
+.battle-emoji {
+  font-size: 55px;
+}
+
+.battle-emoji p {
+  font-size: 13px;
+  color: #cbd5e1;
+  margin-top: 8px;
+}
+
+.vs {
+  font-size: 25px;
+  color: #facc15;
+  font-weight: bold;
+}
+
+.result {
+  font-size: 23px;
+  font-weight: bold;
+  min-height: 32px;
+  margin: 15px 0;
+}
+
+.message {
+  color: #cbd5e1;
+  min-height: 25px;
+}
+
+.stars {
+  font-size: 30px;
+  color: #facc15;
+  margin: 12px;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  gap: 9px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 5px;
+}
+
+.level-btn {
+  background: #334155;
+  border-radius: 10px;
+  padding: 13px 3px;
+  font-size: 14px;
+}
+
+.level-btn.locked {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.level-btn.completed {
+  background: #166534;
+}
+
+.progress {
+  height: 9px;
+  background: #334155;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #facc15;
+  transition: .4s;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.shake {
+  animation: shake .35s ease;
+}
+
+.pop {
+  animation: pop .35s ease;
+}
+
+@keyframes shake {
+  0%,100% {transform:translateX(0)}
+  25% {transform:translateX(-10px)}
+  75% {transform:translateX(10px)}
+}
+
+@keyframes pop {
+  50% {transform:scale(1.08)}
+}
+
+.footer {
+  color: #94a3b8;
+  margin: 25px 0;
+  font-size: 12px;
+}
+
+/* MOBILE */
+@media screen and (max-width:480px) {
+  body {
+    padding: 12px;
+  }
+
+  .container {
+    max-width: 100%;
+    padding: 0 5px;
+  }
+
+  .panel, .arena {
+    width: 100%;
+    padding: 20px 12px;
+  }
+
+  .choices {
+    gap: 8px;
+  }
+
+  .choice {
+    width: clamp(70px,23vw,95px);
+    height: clamp(70px,23vw,95px);
+    font-size: clamp(32px,10vw,43px);
+  }
+
+  .stats {
+    gap: 5px;
+  }
+
+  .stat {
+    font-size: 10px;
+  }
+
+  .stat strong {
+    font-size: 21px;
+  }
+}
+
+/* TABLET */
+@media screen and (min-width:481px) and (max-width:900px) {
+  .container {
+    max-width: 600px;
+  }
+}
+
+/* DESKTOP */
+@media screen and (min-width:901px) {
+  .container {
+    max-width: 650px;
+  }
+
+  .panel, .arena {
+    padding: 30px;
+  }
+}
+
+/* LANDSCAPE */
+@media screen and (orientation:landscape) and (max-height:500px) {
+  body {
+    padding: 8px;
+  }
+
+  .container {
+    max-width: 700px;
+  }
+
+  .logo {
+    font-size: 35px;
+    margin: 10px;
+  }
+
+  h1 {
+    margin: 10px;
+  }
+
+  .panel, .arena {
+    margin: 10px 0;
+    padding: 12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- HOME SCREEN -->
+<section id="home">
+
+  <div class="logo">✊ ✋ ✌️</div>
+
+  <h1>ROCK PAPER SCISSORS</h1>
+  <p class="subtitle">100 LEVEL CHALLENGE</p>
+
+  <div class="panel">
+
+    <h2>Welcome Player!</h2>
+    <p>Challenge the computer and become a champion.</p>
+
+    <div class="stats">
+      <div class="stat">
+        UNLOCKED
+        <strong id="unlocked">1</strong>
+      </div>
+
+      <div class="stat">
+        STARS
+        <strong id="totalStars">0</strong>
+      </div>
+    </div>
+
+    <button class="main-btn" id="playBtn">
+      ▶ PLAY GAME
+    </button>
+
+    <button class="secondary-btn" id="levelsBtn">
+      LEVELS
+    </button>
+
+    <button class="secondary-btn" id="soundBtn">
+      🔊 SOUND ON
+    </button>
+
+  </div>
+</section>
+
+<!-- LEVEL SELECTION -->
+<section id="levelsScreen" class="hidden">
+
+  <h1>SELECT LEVEL</h1>
+  <p class="subtitle">Complete levels to unlock more.</p>
+
+  <div class="panel">
+    <div class="level-grid" id="levelGrid"></div>
+
+    <button class="secondary-btn" id="backHome">
+      ← BACK HOME
+    </button>
+  </div>
+
+</section>
+
+<!-- GAME SCREEN -->
+<section id="gameScreen" class="hidden">
+
+  <h1>✊ ROCK PAPER SCISSORS</h1>
+
+  <div class="level-label" id="levelLabel">
+    LEVEL 1
+  </div>
+
+  <div class="progress">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      YOU
+      <strong id="playerScore">0</strong>
+    </div>
+
+    <div class="stat">
+      DRAWS
+      <strong id="draws">0</strong>
+    </div>
+
+    <div class="stat">
+      COMPUTER
+      <strong id="computerScore">0</strong>
+    </div>
+  </div>
+
+  <div class="arena">
+
+    <h2>Choose Your Move</h2>
+
+    <div class="choices">
+      <button class="choice" data-move="Rock">✊</button>
+      <button class="choice" data-move="Paper">✋</button>
+      <button class="choice" data-move="Scissors">✌️</button>
+    </div>
+
+    <div class="battle">
+
+      <div class="battle-emoji">
+        <div id="playerMove">❔</div>
+        <p>YOU</p>
+      </div>
+
+      <div class="vs">VS</div>
+
+      <div class="battle-emoji">
+        <div id="computerMove">❔</div>
+        <p>COMPUTER</p>
+      </div>
+
+    </div>
+
+    <div class="result" id="result">
+      MAKE YOUR MOVE!
+    </div>
+
+    <p class="message" id="message">
+      First to 3 wins!
+    </p>
+
+    <div class="stars" id="stars">☆☆☆</div>
+
+  </div>
+
+  <button class="secondary-btn" id="levelsFromGame">
+    LEVELS
+  </button>
+
+  <button class="secondary-btn" id="homeFromGame">
+    HOME
+  </button>
+
+</section>
+
+<!-- RESULT SCREEN -->
+<section id="resultScreen" class="hidden">
+
+  <div class="logo" id="resultIcon">🏆</div>
+
+  <h1 id="resultTitle">LEVEL COMPLETED!</h1>
+
+  <div class="panel">
+
+    <p id="resultDescription">Congratulations!</p>
+
+    <div class="stars" id="finalStars">★★★</div>
+
+    <button class="main-btn" id="nextBtn">
+      NEXT LEVEL
+    </button>
+
+    <button class="secondary-btn" id="retryBtn">
+      PLAY AGAIN
+    </button>
+
+    <button class="secondary-btn" id="resultHome">
+      HOME
+    </button>
+
+  </div>
+</section>
+
+<p class="footer">
+  ROCK PAPER SCISSORS • 100 LEVEL EDITION
+</p>
+
+</div>
+
+<script>
+// LOAD SAVED DATA
+let savedData = {};
+
+try {
+  savedData = JSON.parse(
+    localStorage.getItem("rpsGameData") || "{}"
+  ) || {};
+} catch {
+  savedData = {};
+}
+
+let unlockedLevel = Math.min(
+  100,
+  Math.max(1,Number(savedData.unlockedLevel) || 1)
+);
+
+let starsEarned = savedData.starsEarned || {};
+
+let level = 1;
+let playerScore = 0;
+let computerScore = 0;
+let draws = 0;
+let gameActive = false;
+let soundEnabled = true;
+let audioContext;
+
+const moves = [
+  {name:"Rock",emoji:"✊"},
+  {name:"Paper",emoji:"✋"},
+  {name:"Scissors",emoji:"✌️"}
+];
+
+// SCREEN CONTROL
+function showScreen(screen) {
+
+  ["home","levelsScreen","gameScreen","resultScreen"]
+  .forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
+
+  document.getElementById(screen).classList.remove("hidden");
+}
+
+// SAVE PROGRESS
+function saveProgress() {
+
+  localStorage.setItem(
+    "rpsGameData",
+    JSON.stringify({
+      unlockedLevel,
+      starsEarned
+    })
+  );
+
+}
+
+// SOUND EFFECTS
+function sound(type) {
+
+  if(!soundEnabled) return;
+
+  try {
+
+    audioContext ||= new (
+      window.AudioContext ||
+      window.webkitAudioContext
+    )();
+
+    if(audioContext.state === "suspended") {
+      audioContext.resume();
+    }
+
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    const sounds = {
+      win:[660,880],
+      lose:[220,160],
+      draw:[440,440],
+      click:[500,650]
+    };
+
+    const frequencies = sounds[type] || sounds.click;
+
+    oscillator.frequency.setValueAtTime(
+      frequencies[0],
+      audioContext.currentTime
+    );
+
+    oscillator.frequency.setValueAtTime(
+      frequencies[1],
+      audioContext.currentTime + .12
+    );
+
+    gain.gain.setValueAtTime(
+      .12,
+      audioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+      .001,
+      audioContext.currentTime + .25
+    );
+
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime + .25);
+
+  } catch(error) {
+    console.log("Audio unavailable");
+  }
+
+}
+
+// HOME DATA
+function updateHome() {
+
+  document.getElementById("unlocked").textContent =
+    unlockedLevel;
+
+  const total = Object.values(starsEarned)
+    .reduce((sum,value) => sum + value,0);
+
+  document.getElementById("totalStars").textContent =
+    total + "/300";
+
+}
+
+// LEVEL SELECTION
+function createLevels() {
+
+  const grid = document.getElementById("levelGrid");
+  grid.innerHTML = "";
+
+  for(let i=1;i<=100;i++) {
+
+    const button = document.createElement("button");
+    button.className = "level-btn";
+
+    if(i > unlockedLevel) {
+
+      button.classList.add("locked");
+      button.textContent = "🔒";
+
+    } else {
+
+      button.textContent =
+        i + (starsEarned[i] ? " ⭐" : "");
+
+      if(starsEarned[i]) {
+        button.classList.add("completed");
+      }
+
+      button.addEventListener("click",() => {
+        startLevel(i);
+      });
+
+    }
+
+    grid.appendChild(button);
+
+  }
+
+}
+
+// START LEVEL
+function startLevel(selectedLevel) {
+
+  level = selectedLevel;
+  playerScore = 0;
+  computerScore = 0;
+  draws = 0;
+  gameActive = true;
+
+  document.getElementById("playerMove").textContent = "❔";
+  document.getElementById("computerMove").textContent = "❔";
+  document.getElementById("result").textContent = "MAKE YOUR MOVE!";
+  document.getElementById("message").textContent = "First to 3 wins!";
+  document.getElementById("stars").textContent = "☆☆☆";
+
+  updateGame();
+  showScreen("gameScreen");
+
+}
+
+// UPDATE GAME
+function updateGame() {
+
+  document.getElementById("levelLabel").textContent =
+    "LEVEL " + level;
+
+  document.getElementById("playerScore").textContent =
+    playerScore;
+
+  document.getElementById("computerScore").textContent =
+    computerScore;
+
+  document.getElementById("draws").textContent =
+    draws;
+
+  document.getElementById("progressBar").style.width =
+    (playerScore / 3 * 100) + "%";
+
+}
+
+// PLAY GAME
+function play(playerChoice) {
+
+  if(!gameActive) return;
+
+  const player = moves.find(
+    move => move.name === playerChoice
+  );
+
+  const computer = moves[
+    Math.floor(Math.random() * moves.length)
+  ];
+
+  document.getElementById("playerMove").textContent =
+    player.emoji;
+
+  document.getElementById("computerMove").textContent =
+    computer.emoji;
+
+  const result = document.getElementById("result");
+  const message = document.getElementById("message");
+  const arena = document.querySelector(".arena");
+
+  arena.classList.remove("pop","shake");
+  void arena.offsetWidth;
+
+  let outcome;
+
+  if(playerChoice === computer.name) {
+
+    draws++;
+    outcome = "draw";
+
+    result.textContent = "IT'S A DRAW!";
+    result.style.color = "#facc15";
+
+    message.textContent = "Try another move!";
+
+  }
+
+  else if(
+
+    (playerChoice === "Rock" &&
+      computer.name === "Scissors") ||
+
+    (playerChoice === "Paper" &&
+      computer.name === "Rock") ||
+
+    (playerChoice === "Scissors" &&
+      computer.name === "Paper")
+
+  ) {
+
+    playerScore++;
+    outcome = "win";
+
+    result.textContent = "YOU WIN! 🎉";
+    result.style.color = "#4ade80";
+
+    message.textContent = "Excellent move!";
+
+  }
+
+  else {
+
+    computerScore++;
+    outcome = "lose";
+
+    result.textContent = "YOU LOSE!";
+    result.style.color = "#f87171";
+
+    message.textContent = "Try harder!";
+
+  }
+
+  sound(outcome);
+
+  arena.classList.add(
+    outcome === "lose" ? "shake" : "pop"
+  );
+
+  updateGame();
+
+  if(playerScore >= 3) {
+    finishLevel(true);
+  }
+
+  else if(computerScore >= 3) {
+    finishLevel(false);
+  }
+
+}
+
+// FINISH LEVEL
+function finishLevel(won) {
+
+  gameActive = false;
+
+  setTimeout(() => {
+
+    if(won) {
+
+      const stars =
+        computerScore === 0 ? 3 :
+        computerScore === 1 ? 2 : 1;
+
+      starsEarned[level] = Math.max(
+        starsEarned[level] || 0,
+        stars
+      );
+
+      if(level < 100) {
+        unlockedLevel = Math.max(
+          unlockedLevel,
+          level + 1
+        );
+      }
+
+      saveProgress();
+
+      document.getElementById("resultIcon").textContent =
+        level === 100 ? "👑" : "🏆";
+
+      document.getElementById("resultTitle").textContent =
+        level === 100 ?
+        "YOU ARE THE CHAMPION!" :
+        "LEVEL COMPLETED!";
+
+      document.getElementById("resultDescription").textContent =
+        "You completed Level " + level + "!";
+
+      document.getElementById("finalStars").textContent =
+        "★".repeat(stars) + "☆".repeat(3-stars);
+
+      document.getElementById("nextBtn").textContent =
+        level === 100 ? "PLAY AGAIN" : "NEXT LEVEL";
+
+      document.getElementById("nextBtn").disabled = false;
+      document.getElementById("nextBtn").style.opacity = "1";
+
+      updateHome();
+
+    }
+
+    else {
+
+      document.getElementById("resultIcon").textContent = "😢";
+
+      document.getElementById("resultTitle").textContent =
+        "GAME OVER!";
+
+      document.getElementById("resultDescription").textContent =
+        "You lost Level " + level + ". Try again!";
+
+      document.getElementById("finalStars").textContent =
+        "☆☆☆";
+
+      document.getElementById("nextBtn").disabled = true;
+      document.getElementById("nextBtn").style.opacity = ".4";
+
+    }
+
+    showScreen("resultScreen");
+
+  },500);
+
+}
+
+// BUTTON EVENTS
+document.getElementById("playBtn").onclick = () => {
+  sound("click");
+  startLevel(unlockedLevel);
+};
+
+document.getElementById("levelsBtn").onclick = () => {
+  createLevels();
+  showScreen("levelsScreen");
+};
+
+document.getElementById("backHome").onclick = () => {
+  updateHome();
+  showScreen("home");
+};
+
+document.getElementById("soundBtn").onclick = () => {
+
+  soundEnabled = !soundEnabled;
+
+  document.getElementById("soundBtn").textContent =
+    soundEnabled ? "🔊 SOUND ON" : "🔇 SOUND OFF";
+
+  if(soundEnabled) sound("click");
+
+};
+
+document.getElementById("levelsFromGame").onclick = () => {
+  gameActive = false;
+  createLevels();
+  showScreen("levelsScreen");
+};
+
+document.getElementById("homeFromGame").onclick = () => {
+  gameActive = false;
+  updateHome();
+  showScreen("home");
+};
+
+document.getElementById("nextBtn").onclick = () => {
+
+  if(level < 100) {
+    startLevel(level + 1);
+  }
+
+  else {
+    startLevel(1);
+  }
+
+};
+
+document.getElementById("retryBtn").onclick = () => {
+  startLevel(level);
+};
+
+document.getElementById("resultHome").onclick = () => {
+  updateHome();
+  showScreen("home");
+};
+
+document.querySelectorAll(".choice").forEach(button => {
+
+  button.addEventListener("click",() => {
+    play(button.dataset.move);
+  });
+
+});
+
+// INITIALIZE GAME
+updateHome();
+showScreen("home");
+
+console.log("Rock Paper Scissors 100 Levels Ready!");
+
+</script>
+
+</body>
+</html>
